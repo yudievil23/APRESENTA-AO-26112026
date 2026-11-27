@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apresentação — Gerador de Oferta | T 2026.6.119</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS DE DESIGN (PRETO FOSCO + LARANJA VIBRANTE + DOURADO)
+       ========================================================================== */
+    :root {
+      --bg-dark: #0b0d10;
+      --bg-card: #13171d;
+      --bg-card-hover: #191f28;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-accent: rgba(255, 107, 0, 0.45);
+
+      --text-primary: #f5f7fa;
+      --text-secondary: #a1aab8;
+      --text-muted: #6b7485;
+
+      --accent-orange: #ff6b00;
+      --accent-orange-glow: rgba(255, 107, 0, 0.35);
+      --accent-gold: #ffd000;
+      --accent-blue: #0047ab;
+      --accent-blue-light: #1e6ce0;
+
+      --font-display: 'Montserrat', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+
+      --transition-slide: 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       RESET & ESTRUTURA BASE
+       ========================================================================== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Fundo tecnológico animado sutil */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 107, 0, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255, 208, 0, 0.08), transparent 45%),
+        radial-gradient(circle at 50% 50%, #10141b 0%, #090b0e 100%);
+      pointer-events: none;
+    }
+
+    .ambient-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       BARRA DE PROGRESSO SUPERIOR & CABEÇALHO
+       ========================================================================== */
+    .top-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 100;
+    }
+
+    .top-progress-bar {
+      height: 100%;
+      width: 11.11%;
+      background: linear-gradient(90deg, var(--accent-orange), var(--accent-gold));
+      box-shadow: 0 0 14px var(--accent-orange-glow);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .deck-header {
+      position: fixed;
+      top: 18px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(19, 23, 29, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      pointer-events: auto;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 10px var(--accent-orange);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.65; }
+    }
+
+    .fullscreen-btn {
+      pointer-events: auto;
+      background: rgba(19, 23, 29, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .fullscreen-btn:hover {
+      border-color: var(--accent-orange);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       CONTAINER DE SLIDES E TRANSIÇÕES
+       ========================================================================== */
+    .slides-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 76px 5vw 88px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(60px) scale(0.97);
+      transition:
+        opacity var(--transition-slide),
+        transform var(--transition-slide),
+        visibility 0s linear 0.7s;
+    }
+
+    .slide.prev {
+      transform: translateX(-60px) scale(0.97);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0) scale(1);
+      transition:
+        opacity var(--transition-slide),
+        transform var(--transition-slide),
+        visibility 0s linear 0s;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* ==========================================================================
+       SLIDE 1: TELA DE ABERTURA TECNOLÓGICA E ELEGANTE (GERADOR DE OFERTA)
+       ========================================================================== */
+    .hero-intro-box {
+      position: relative;
+      background: linear-gradient(155deg, rgba(19, 23, 29, 0.94), rgba(11, 13, 16, 0.98));
+      border: 1px solid rgba(255, 107, 0, 0.35);
+      border-radius: 28px;
+      padding: 46px 40px;
+      text-align: center;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.7),
+        0 0 45px rgba(255, 107, 0, 0.14);
+      overflow: hidden;
+    }
+
+    .hero-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-orange), var(--accent-gold), transparent);
+      box-shadow: 0 0 18px var(--accent-orange);
+      animation: scanSweep 4.5s ease-in-out infinite;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+
+    @keyframes scanSweep {
+      0% { top: 8%; opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.85; }
+      100% { top: 92%; opacity: 0; }
+    }
+
+    .class-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 208, 0, 0.1);
+      border: 1px solid rgba(255, 208, 0, 0.35);
+      color: var(--accent-gold);
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 8px 18px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 24px rgba(255, 208, 0, 0.12);
+    }
+
+    .hero-main-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.8vw, 4.1rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.08;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .hero-main-title span.highlight {
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 22px rgba(255, 107, 0, 0.25));
+    }
+
+    .hero-subtitle {
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-size: clamp(1rem, 1.4vw, 1.18rem);
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .hero-tech-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .tech-chip-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 12px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .tech-chip-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-orange);
+    }
+
+    /* ==========================================================================
+       ANIMAÇÕES POR TÓPICO (STAGGER REVEAL INDIVIDUAL)
+       ========================================================================== */
+    .anim-up,
+    .anim-zoom,
+    .anim-left,
+    .anim-right,
+    .anim-flip {
+      opacity: 0;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .anim-up    { transform: translateY(30px); }
+    .anim-zoom  { transform: scale(0.88); }
+    .anim-left  { transform: translateX(-36px); }
+    .anim-right { transform: translateX(36px); }
+    .anim-flip  { transform: perspective(900px) rotateX(14deg) translateY(24px); }
+
+    .slide.active .anim-up,
+    .slide.active .anim-zoom,
+    .slide.active .anim-left,
+    .slide.active .anim-right,
+    .slide.active .anim-flip {
+      opacity: 1;
+      transform: translate(0, 0) scale(1) rotateX(0deg);
+    }
+
+    /* Delays em cascata para cada item aparecer separadamente */
+    .d-1  { transition-delay: 0.10s; }
+    .d-2  { transition-delay: 0.22s; }
+    .d-3  { transition-delay: 0.34s; }
+    .d-4  { transition-delay: 0.46s; }
+    .d-5  { transition-delay: 0.58s; }
+    .d-6  { transition-delay: 0.70s; }
+    .d-7  { transition-delay: 0.82s; }
+    .d-8  { transition-delay: 0.94s; }
+    .d-9  { transition-delay: 1.06s; }
+    .d-10 { transition-delay: 1.18s; }
+
+    /* ==========================================================================
+       TIPOGRAFIA & BADGES
+       ========================================================================== */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-orange);
+      background: rgba(255, 107, 0, 0.12);
+      border: 1px solid rgba(255, 107, 0, 0.28);
+      padding: 6px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.3vw, 2.85rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .slide-title span.highlight {
+      background: linear-gradient(135deg, var(--accent-orange), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .slide-subtitle {
+      font-size: clamp(0.96rem, 1.35vw, 1.15rem);
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 720px;
+    }
+
+    /* ==========================================================================
+       APRESENTAÇÃO DE OFERTA ESTÁTICA (SEM ROTAÇÃO)
+       ========================================================================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .promo-card-mockup {
+      position: relative;
+      background: linear-gradient(145deg, #003b95 0%, #0055d4 55%, #002b70 100%);
+      border-radius: 22px;
+      padding: 24px;
+      border: 2px solid rgba(255, 208, 0, 0.45);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.65),
+        0 0 45px rgba(255, 107, 0, 0.2);
+      overflow: hidden;
+    }
+
+    .promo-top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .store-badge {
+      background: #ffffff;
+      color: #003b95;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--accent-gold);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .store-badge small {
+      display: block;
+      font-size: 0.62rem;
+      color: var(--accent-orange);
+      text-transform: uppercase;
+    }
+
+    .offer-ribbon {
+      flex: 1;
+      background: linear-gradient(90deg, #ff5500, #ff8800);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+      text-align: center;
+      padding: 8px 14px;
+      border-radius: 12px;
+      letter-spacing: 0.06em;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .offer-subribbon {
+      display: inline-block;
+      background: var(--accent-gold);
+      color: #111;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-top: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .promo-body {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 16px;
+      align-items: center;
+      margin: 14px 0;
+    }
+
+    .product-info h3 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(1.35rem, 2.3vw, 1.9rem);
+      line-height: 1.12;
+      color: #ffffff;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .product-info .unit-tag {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--accent-gold);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+
+    .price-box {
+      background: var(--accent-gold);
+      color: #111317;
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      border: 3px solid #ffffff;
+      text-align: right;
+      position: relative;
+    }
+
+    .price-box .currency {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1rem;
+      color: #1a1a1a;
+    }
+
+    .price-box .price-main {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2.4rem, 4vw, 3.4rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .price-box .price-main sup {
+      font-size: 1.35rem;
+      vertical-align: top;
+      margin-left: 2px;
+    }
+
+    .promo-footer-strip {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, var(--accent-orange), #ff9900);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 7px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       FLUXO DE FUNCIONAMENTO (3 PASSOS)
+       ========================================================================== */
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 14px 18px;
+      border-radius: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .step-item:hover {
+      border-color: var(--border-accent);
+      background: var(--bg-card-hover);
+      transform: translateX(6px);
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-orange), #ff9100);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-text strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .step-text span {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       CARDS DE PROBLEMA & SOLUÇÃO
+       ========================================================================== */
+    .problem-banner {
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.12), rgba(19, 23, 29, 0.95));
+      border: 1px solid var(--border-accent);
+      border-radius: 16px;
+      padding: 18px 24px;
+      margin: 18px 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .problem-icon {
+      font-size: 1.8rem;
+      background: rgba(255, 107, 0, 0.18);
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .problem-banner p {
+      font-size: 1rem;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .cards-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 24px 22px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .feature-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-orange), var(--accent-gold));
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--border-accent);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .feature-card:hover::after {
+      opacity: 1;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 107, 0, 0.12);
+      border: 1px solid rgba(255, 107, 0, 0.25);
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       CONHECENDO A INTERFACE (EDIÇÃO À ESQUERDA + PRÉ-VISUALIZAÇÃO À DIREITA)
+       ========================================================================== */
+    .interface-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 32px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .app-window {
+      background: #141820;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
+    }
+
+    .window-topbar {
+      background: #0e1117;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: #ff5f56; }
+    .dot.y { background: #ffbd2e; }
+    .dot.g { background: #27c93f; }
+
+    .window-url {
+      margin-left: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .window-body {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      min-height: 295px;
+    }
+
+    .mock-form {
+      background: #f4f6fa;
+      color: #1a202c;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mock-form-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .mock-input {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .mock-input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mock-btn-save {
+      margin-top: auto;
+      background: linear-gradient(135deg, #ff6b00, #ff8c00);
+      color: #fff;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 8px;
+      border-radius: 7px;
+    }
+
+    .mock-preview-pane {
+      background: #eef2f7;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 1px solid #dce3ec;
+    }
+
+    .mini-banner {
+      background: linear-gradient(135deg, #003b95, #0058db);
+      border-radius: 12px;
+      padding: 14px;
+      color: #fff;
+      border: 2px solid var(--accent-gold);
+    }
+
+    .mini-banner-top {
+      background: var(--accent-orange);
+      font-size: 0.66rem;
+      font-weight: 900;
+      text-align: center;
+      padding: 4px;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .mini-banner-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-prod {
+      font-size: 0.8rem;
+      font-weight: 900;
+      line-height: 1.18;
+    }
+
+    .mini-price {
+      background: var(--accent-gold);
+      color: #111;
+      font-weight: 900;
+      font-size: 1.15rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 2px solid #fff;
+    }
+
+    .mock-export-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .mock-export-btns span {
+      flex: 1;
+      text-align: center;
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 6px;
+      background: #1d4ed8;
+      color: #fff;
+    }
+
+    .mock-export-btns span.sec {
+      background: #fff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+
+    .interface-points {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ui-point-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-orange);
+      border-radius: 14px;
+      padding: 16px 18px;
+      transition: transform 0.3s ease, background 0.3s ease;
+    }
+
+    .ui-point-card:hover {
+      transform: translateX(6px);
+      background: var(--bg-card-hover);
+    }
+
+    .ui-point-card h4 {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .ui-point-card p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       PAINÉIS DE DOCUMENTAÇÃO, ARQUITETURA, DIFERENCIAIS E PLANOS
+       ========================================================================== */
+    .planning-two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .planning-equal-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .doc-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .doc-panel:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-4px);
+    }
+
+    .doc-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .doc-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-orange), #ff9500);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .doc-panel h3 {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .doc-panel p {
+      font-size: 0.9rem;
+      line-height: 1.56;
+      color: var(--text-secondary);
+    }
+
+    .doc-panel strong {
+      color: var(--text-primary);
+    }
+
+    .briefing-callout {
+      background: rgba(255, 107, 0, 0.09);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    .briefing-callout span {
+      color: var(--accent-gold);
+      font-weight: 800;
+    }
+
+    /* Grid de Diferenciais, Funcionalidades, Oportunidades e Potencial */
+    .risks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .risk-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .risk-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent-orange);
+    }
+
+    .risk-card.mitigation {
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.16), rgba(19, 23, 29, 0.95));
+      border-color: var(--border-accent);
+    }
+
+    .risk-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .risk-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 107, 0, 0.15);
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .risk-card h4 {
+      font-family: var(--font-display);
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .risk-card p {
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    /* Stack de Tecnologias (HTML, CSS, JS) */
+    .tech-stack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .tech-pill-card {
+      background: rgba(11, 13, 16, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tech-tag {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(255, 208, 0, 0.14);
+      color: var(--accent-gold);
+      min-width: 56px;
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .tech-pill-card p {
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .palette-preview-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .swatch-chip {
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Planos de Acesso (4 colunas) */
+    .plans-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-top: 14px;
+    }
+
+    .gift-plan-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .gift-plan-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent-orange);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.5);
+    }
+
+    .gift-plan-card.vip {
+      border-color: var(--accent-gold);
+      background: linear-gradient(160deg, #171c26 0%, #12161d 100%);
+      box-shadow: 0 0 30px rgba(255, 208, 0, 0.12);
+    }
+
+    .plan-code {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-orange);
+    }
+
+    .gift-plan-card h4 {
+      font-family: var(--font-display);
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .gift-price-tag {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--accent-gold);
+      padding: 6px 0 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .gift-plan-card p {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    /* Integração de Código-Fonte & Suporte */
+    .triple-doc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 12px;
+    }
+
+    .support-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .support-bullets li {
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .support-bullets li::before {
+      content: "▸";
+      color: var(--accent-orange);
+      position: absolute;
+      left: 0;
+      font-weight: 900;
+    }
+
+    .code-snippet-box {
+      background: #090c10;
+      border: 1px solid rgba(255, 208, 0, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    /* ==========================================================================
+       CONCLUSÃO
+       ========================================================================== */
+    .conclusion-wrapper {
+      text-align: center;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .conclusion-wrapper .slide-subtitle {
+      margin: 0 auto 36px;
+      max-width: 720px;
+    }
+
+    .conclusion-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      text-align: left;
+      margin-bottom: 36px;
+    }
+
+    .conclusion-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 24px;
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+
+    .conclusion-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent-gold);
+    }
+
+    .conclusion-card .badge-num {
+      display: inline-block;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      background: rgba(255, 208, 0, 0.12);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+    }
+
+    .conclusion-card p {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--text-primary);
+    }
+
+    .restart-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--accent-orange), #ff8c00);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px var(--accent-orange-glow);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .restart-cta:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 34px rgba(255, 107, 0, 0.5);
+    }
+
+    /* ==========================================================================
+       CONTROLES INFERIORES DE NAVEGAÇÃO
+       ========================================================================== */
+    .controls-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(19, 23, 29, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .nav-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-arrow:hover:not(:disabled) {
+      background: var(--accent-orange);
+      border-color: var(--accent-orange);
+      transform: scale(1.08);
+    }
+
+    .nav-arrow:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .dots-indicator {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dot-btn.active {
+      width: 24px;
+      background: linear-gradient(90deg, var(--accent-orange), var(--accent-gold));
+    }
+
+    .slide-counter {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 50px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       RESPONSIVIDADE (TABLET & CELULAR)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      html, body {
+        overflow-y: auto;
+      }
+
+      .slide {
+        padding: 80px 20px 100px;
+        align-items: flex-start;
+        overflow-y: auto;
+      }
+
+      .split-grid,
+      .interface-layout,
+      .planning-two-col,
+      .planning-equal-col,
+      .triple-doc-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .risks-grid,
+      .plans-cards-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .cards-grid-3,
+      .conclusion-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .window-body {
+        grid-template-columns: 1fr;
+      }
+
+      .deck-header {
+        left: 16px;
+        right: 16px;
+        top: 12px;
+      }
+
+      .fullscreen-btn span {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .risks-grid,
+      .plans-cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-intro-box {
+        padding: 32px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fundo decorativo -->
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <!-- Barra de progresso superior -->
+  <div class="top-progress">
+    <div class="top-progress-bar" id="progressBar"></div>
+  </div>
+
+  <!-- Cabeçalho fixo -->
+  <header class="deck-header">
+    <div class="brand-pill">
+      <span class="brand-dot"></span>
+      <span>GERADOR DE OFERTA • T 2026.6.119</span>
+    </div>
+    <button class="fullscreen-btn" id="fullscreenBtn" title="Alternar Tela Cheia (Tecla F)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+      </svg>
+      <span>Tela Cheia</span>
+    </button>
+  </header>
+
+  <!-- Container dos Slides -->
+  <main class="slides-viewport" id="slidesViewport">
+
+    <!-- ==================== SLIDE 1: ABERTURA OFICIAL GERADOR DE OFERTA ==================== -->
+    <section class="slide active" data-slide="0">
+      <div class="slide-inner">
+        <div class="hero-intro-box anim-zoom d-1">
+          <div class="hero-scanline"></div>
+          <div class="class-badge anim-up d-2">
+            <span>🎓</span>
+            <span>T 2026.6.119 – Técnico em Desenvolvimento de Sistemas</span>
+          </div>
+          <h1 class="hero-main-title anim-up d-3">
+            GERADOR <span class="highlight">DE OFERTA</span>
+          </h1>
+          <p class="hero-subtitle anim-up d-4">
+            Solução web desenvolvida para criar, padronizar e exportar artes promocionais com agilidade, precisão visual e organização diretamente pelo navegador.
+          </p>
+          <div class="hero-tech-chips anim-up d-5">
+            <div class="tech-chip-item">⚡ Criação Rápida de Ofertas</div>
+            <div class="tech-chip-item">🖥️ Interface Web Responsiva</div>
+            <div class="tech-chip-item">📐 Padronização Visual</div>
+            <div class="tech-chip-item">🚀 Pronto para Escala Comercial</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: O QUE É O PROJETO? (UNIFICADO) ==================== -->
+    <section class="slide" data-slide="1">
+      <div class="slide-inner split-grid">
+        <div>
+          <div class="eyebrow anim-up d-1">Visão Geral Unificada</div>
+          <h2 class="slide-title anim-up d-2">
+            O QUE É O <span class="highlight">GERADOR DE OFERTA?</span>
+          </h2>
+          <p class="slide-subtitle anim-up d-3">
+            O <strong>Gerador de Oferta</strong> é um sistema acessado diretamente pelo navegador, criado para montar peças e banners promocionais sem complicação, unindo praticidade, agilidade e padronização em um único fluxo.
+          </p>
+
+          <div class="steps-list">
+            <div class="step-item anim-left d-4">
+              <div class="step-num">1</div>
+              <div class="step-text">
+                <strong>Preenchimento Rápido</strong>
+                <span>O usuário informa o nome do produto, o preço, a unidade e os destaques da oferta.</span>
+              </div>
+            </div>
+
+            <div class="step-item anim-left d-5">
+              <div class="step-num">2</div>
+              <div class="step-text">
+                <strong>Montagem Automática</strong>
+                <span>Com esses dados, o sistema compõe o layout promocional em tempo real mantendo a identidade visual.</span>
+              </div>
+            </div>
+
+            <div class="step-item anim-left d-6">
+              <div class="step-num">3</div>
+              <div class="step-text">
+                <strong>Exportação Imediata</strong>
+                <span>A oferta final fica pronta para salvar, imprimir ou divulgar nos canais de venda na hora.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Apresentação de oferta completamente fixa e estática -->
+        <div class="anim-right d-4">
+          <div class="promo-card-mockup">
+            <div class="promo-top-bar">
+              <div class="store-badge">
+                <small>Sistema</small>
+                OFERTA
+              </div>
+              <div class="offer-ribbon">
+                OFERTA
+                <div><span class="offer-subribbon">IMPERDÍVEL</span></div>
+              </div>
+            </div>
+
+            <div class="promo-body">
+              <div class="product-info">
+                <h3>ÓLEO DE SOJA<br>900 ML</h3>
+                <span class="unit-tag">UNIDADE</span>
+              </div>
+              <div class="price-box">
+                <span class="currency">R$</span>
+                <div class="price-main">8<sup>,90</sup></div>
+              </div>
+            </div>
+
+            <div class="promo-footer-strip">
+              ARTE PADRONIZADA • GERADOR DE OFERTA
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: PROBLEMA & SOLUÇÃO (UNIFICADO) ==================== -->
+    <section class="slide" data-slide="2">
+      <div class="slide-inner">
+        <div class="eyebrow anim-up d-1">Objetivo & Benefícios</div>
+        <h2 class="slide-title anim-up d-2">
+          Qual problema o <span class="highlight">Gerador de Oferta</span> busca resolver?
+        </h2>
+
+        <div class="problem-banner anim-up d-3">
+          <div class="problem-icon">⏱️</div>
+          <p>
+            No dia a dia comercial, a criação manual de materiais promocionais consome tempo, gera inconsistências visuais e costuma exigir softwares complexos de edição de imagem. O <strong>Gerador de Oferta</strong> resolve esse gargalo centralizando a montagem das ofertas em um fluxo direto e acessível.
+          </p>
+        </div>
+
+        <div class="cards-grid-3">
+          <article class="feature-card anim-up d-4">
+            <div class="card-icon">⚡</div>
+            <h3>Mais rapidez</h3>
+            <p>Reduz drasticamente o trabalho manual para montar, revisar e atualizar cada oferta do dia.</p>
+          </article>
+
+          <article class="feature-card anim-up d-5">
+            <div class="card-icon">🎯</div>
+            <h3>Mais facilidade</h3>
+            <p>Permite que qualquer colaborador crie peças promocionais organizadas sem exigir domínio avançado de design.</p>
+          </article>
+
+          <article class="feature-card anim-up d-6">
+            <div class="card-icon">📐</div>
+            <h3>Padronização</h3>
+            <p>Mantém estrutura visual limpa, legível e fiel à identidade da promoção em todas as divulgações.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: CONHECENDO A INTERFACE (UNIFICADO) ==================== -->
+    <section class="slide" data-slide="3">
+      <div class="slide-inner">
+        <div class="eyebrow anim-up d-1">Experiência de Uso</div>
+        <h2 class="slide-title anim-up d-2">
+          Conhecendo a <span class="highlight">interface</span>
+        </h2>
+
+        <div class="interface-layout">
+          <!-- Área de edição à esquerda e pré-visualização da oferta à direita -->
+          <div class="app-window anim-zoom d-3">
+            <div class="window-topbar">
+              <span class="dot r"></span>
+              <span class="dot y"></span>
+              <span class="dot g"></span>
+              <div class="window-url">gerador-de-oferta.web • edição & pré-visualização</div>
+            </div>
+
+            <div class="window-body">
+              <div class="mock-form">
+                <div class="mock-form-title">Área de Edição • Dados da Oferta</div>
+                <div class="mock-input">Produto: ÓLEO SERRA VERDE 1L</div>
+                <div class="mock-input-row">
+                  <div class="mock-input">R$ 8,50</div>
+                  <div class="mock-input">Unidade</div>
+                </div>
+                <div class="mock-form-title" style="margin-top:4px;">Destaque e Estilo</div>
+                <div class="mock-input">OFERTA • IMPERDÍVEL</div>
+                <div class="mock-btn-save">Atualizar & Salvar Oferta</div>
+              </div>
+
+              <div class="mock-preview-pane">
+                <div>
+                  <div style="font-size:0.62rem;font-weight:800;color:#16a34a;margin-bottom:6px;">● PRÉ-VISUALIZAÇÃO DA OFERTA</div>
+                  <div class="mini-banner">
+                    <div class="mini-banner-top">OFERTA IMPERDÍVEL</div>
+                    <div class="mini-banner-content">
+                      <div class="mini-prod">ÓLEO<br>SERRA<br>VERDE 1L</div>
+                      <div class="mini-price">R$ 8,50</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mock-export-btns">
+                  <span>Baixar PNG</span>
+                  <span class="sec">JPG</span>
+                  <span class="sec">PDF</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="interface-points">
+            <div class="ui-point-card anim-right d-4">
+              <h4>1. Área de Edição à Esquerda</h4>
+              <p>Campos organizados para inserir produto, preço, unidade e destaque promocional de forma rápida e sem distrações.</p>
+            </div>
+
+            <div class="ui-point-card anim-right d-5">
+              <h4>2. Pré-visualização à Direita</h4>
+              <p>Acompanhamento instantâneo da arte montada lado a lado com os campos de edição antes da finalização.</p>
+            </div>
+
+            <div class="ui-point-card anim-right d-6">
+              <h4>3. Salvar e Exportar</h4>
+              <p>Ações diretas para registrar a oferta e exportar o material pronto para uso digital ou impressão.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: ORIGEM, CONTEXTO E OBJETIVO PRINCIPAL ==================== -->
+    <section class="slide" data-slide="4">
+      <div class="slide-inner">
+        <div class="eyebrow anim-up d-1">Origem, Contexto e Objetivo Principal</div>
+        <h2 class="slide-title anim-up d-2">
+          Origem, Contexto e <span class="highlight">Objetivo Principal</span>
+        </h2>
+
+        <div class="planning-two-col">
+          <article class="doc-panel anim-left d-3">
+            <div class="doc-panel-header">
+              <div class="doc-badge">1</div>
+              <h3>Origem da ideia e contexto do projeto</h3>
+            </div>
+            <p class="anim-up d-4">
+              O projeto surgiu a partir da identificação da necessidade de oferecer uma solução digital prática, acessível e personalizável, capaz de facilitar a rotina de divulgação de ofertas por meio de um sistema online.
+            </p>
+            <p class="anim-up d-5">
+              A ideia foi desenvolvida com o propósito de criar uma plataforma que, além de disponibilizar suas funcionalidades, oferecesse diferentes modalidades de acesso, suporte técnico e possibilidades de personalização conforme a necessidade de cada cliente.
+            </p>
+            <p class="anim-up d-6">
+              O desenvolvimento do projeto busca unir tecnologia, praticidade e atendimento, proporcionando uma experiência mais completa aos usuários.
+            </p>
+            <div class="briefing-callout anim-zoom d-7">
+              <p><span>Nome do projeto:</span> Gerador de Oferta — Turma T 2026.6.119.</p>
+              <p style="margin-top:6px;">
+                <span>Briefing utilizado:</span> Criação de um sistema web com acesso organizado por planos, suporte técnico e recursos de personalização, estruturado de forma clara, funcional e intuitiva para atender diferentes perfis de contratação.
+              </p>
+            </div>
+          </article>
+
+          <article class="doc-panel anim-right d-4">
+            <div class="doc-panel-header">
+              <div class="doc-badge">2</div>
+              <h3>Objetivo principal do projeto</h3>
+            </div>
+            <p class="anim-up d-5">
+              O principal objetivo é desenvolver um sistema que ofereça praticidade, acessibilidade e eficiência aos usuários, disponibilizando ferramentas e funcionalidades por meio de planos com condições claras e definidas.
+            </p>
+            <p class="anim-up d-6">
+              Além disso, pretende-se estabelecer um modelo de atendimento que não se limite à disponibilização da plataforma, mas que também ofereça suporte técnico, orientação e personalização, garantindo que os clientes aproveitem os recursos do sistema da melhor maneira possível.
+            </p>
+            <div class="briefing-callout anim-up d-7" style="margin-top:auto;">
+              <span>Foco Central:</span> Tecnologia acessível aliada a suporte contínuo, planos flexíveis e personalização sob medida.
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: DIFERENCIAIS, FUNCIONALIDADES, OPORTUNIDADES E POTENCIAL ==================== -->
+    <section class="slide" data-slide="5">
+      <div class="slide-inner">
+        <div class="eyebrow anim-up d-1">Valor Estratégico & Evolução</div>
+        <h2 class="slide-title anim-up d-2">
+          Diferenciais, Funcionalidades e <span class="highlight">Potencial de Crescimento</span>
+        </h2>
+        <p class="slide-subtitle anim-up d-3">
+          O <strong>Gerador de Oferta</strong> foi concebido como uma solução moderna e escalável, combinando agilidade operacional com oportunidades concretas de expansão no mercado.
+        </p>
+
+        <div class="risks-grid">
+          <article class="risk-card anim-flip d-3">
+            <div class="risk-head">
+              <div class="risk-ico">⭐</div>
+              <h4>Principais Diferenciais</h4>
+            </div>
+            <p>Execução direta no navegador, interface limpa sem excessos visuais e padronização imediata das artes promocionais.</p>
+          </article>
+
+          <article class="risk-card anim-flip d-4">
+            <div class="risk-head">
+              <div class="risk-ico">🧩</div>
+              <h4>Funcionalidades Centrais</h4>
+            </div>
+            <p>Edição rápida de dados do produto e preço, visualização instantânea do resultado e estrutura modular pronta para evoluir.</p>
+          </article>
+
+          <article class="risk-card anim-flip d-5">
+            <div class="risk-head">
+              <div class="risk-ico">🚀</div>
+              <h4>Oportunidades de Mercado</h4>
+            </div>
+            <p>Atendimento a comércios, mercados, lojas e empreendedores que precisam publicar ofertas diárias com velocidade e consistência.</p>
+          </article>
+
+          <article class="risk-card anim-flip d-6">
+            <div class="risk-head">
+              <div class="risk-ico">📈</div>
+              <h4>Potencial de Crescimento</h4>
+            </div>
+            <p>Possibilidade de ampliar modelos de layouts, automações de preços, exportações em lote e personalizações sob demanda.</p>
+          </article>
+
+          <article class="risk-card anim-flip d-7">
+            <div class="risk-head">
+              <div class="risk-ico">🛠️</div>
+              <h4>Manutenção e Escalabilidade</h4>
+            </div>
+            <p>Código web organizado em camadas claras (HTML, CSS e JavaScript), facilitando testes, melhorias contínuas e novos recursos.</p>
+          </article>
+
+          <article class="risk-card mitigation anim-zoom d-8">
+            <div class="risk-head">
+              <div class="risk-ico">💡</div>
+              <h4>Visão de Futuro</h4>
+            </div>
+            <p>Transforma uma tarefa repetitiva do dia a dia em um produto digital competitivo, acessível e pronto para acompanhar o crescimento do cliente.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: IDENTIDADE VISUAL E TECNOLOGIAS DO SITE ==================== -->
+    <section class="slide" data-slide="6">
+      <div class="slide-inner">
+        <div class="eyebrow anim-up d-1">Arquitetura & Estética</div>
+        <h2 class="slide-title anim-up d-2">
+          Identidade Visual e <span class="highlight">Tecnologias do Site</span>
+        </h2>
+
+        <div class="planning-equal-col">
+          <article class="doc-panel anim-left d-3">
+            <div class="doc-panel-header">
+              <div class="doc-badge">4</div>
+              <h3>Escolha da paleta de cores</h3>
+            </div>
+            <p class="anim-up d-4">
+              A escolha da paleta de cores foi realizada considerando a identidade visual que o projeto pretende transmitir. Foram levados em conta aspectos como harmonia visual, legibilidade, organização e facilidade de navegação.
+            </p>
+            <p class="anim-up d-5">
+              As cores foram selecionadas com o objetivo de transmitir profissionalismo, confiança e modernidade, além de proporcionar uma experiência visual agradável aos usuários.
+            </p>
+            <p class="anim-up d-6">
+              A definição da paleta também considerou a combinação entre cores principais, secundárias e cores de destaque, mantendo identidade visual consistente em toda a apresentação e no sistema.
+            </p>
+            <div class="palette-preview-bar anim-zoom d-7">
+              <div class="swatch-chip" style="background:#0b0d10;color:#f5f7fa;">Base #0B0D10</div>
+              <div class="swatch-chip" style="background:#0047ab;color:#ffffff;">Azul #0047AB</div>
+              <div class="swatch-chip" style="background:#ff6b00;color:#ffffff;">Laranja #FF6B00</div>
+              <div class="swatch-chip" style="background:#ffd000;color:#111111;">Ouro #FFD000</div>
+            </div>
+          </article>
+
+          <article class="doc-panel anim-right d-4">
+            <div class="doc-panel-header">
+              <div class="doc-badge">5</div>
+              <h3>Desenvolvimento do site</h3>
+            </div>
+            <p class="anim-up d-5">
+              O sistema e a apresentação foram desenvolvidos utilizando o <strong>Visual Studio Code</strong> como ambiente principal para criação, edição e organização dos arquivos, empregando as seguintes tecnologias:
+            </p>
+
+            <div class="tech-stack-list">
+              <div class="tech-pill-card anim-right d-6">
+                <span class="tech-tag">HTML</span>
+                <p>Responsável pela estruturação semântica e organização dos elementos e conteúdos da aplicação.</p>
+              </div>
+              <div class="tech-pill-card anim-right d-7">
+                <span class="tech-tag">CSS</span>
+                <p>Responsável pela aparência visual, cores, tipografia, espaçamentos, animações e layout responsivo.</p>
+              </div>
+              <div class="tech-pill-card anim-right d-8">
+                <span class="tech-tag">JS</span>
+                <p>Responsável pelas funcionalidades, interações, navegação dinâmica e comportamentos do sistema.</p>
+              </div>
+            </div>
+
+            <p class="anim-up d-9">
+              Essa base tecnológica garante organização, leveza e facilidade para futuras melhorias e integrações.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: PLANOS DE ACESSO ==================== -->
+    <section class="slide" data-slide="7">
+      <div class="slide-inner">
+        <div class="eyebrow anim-up d-1">Modalidades de Contratação</div>
+        <h2 class="slide-title anim-up d-2">
+          Planos de acesso do <span class="highlight">Gerador de Oferta</span>
+        </h2>
+        <p class="slide-subtitle anim-up d-3">
+          Modalidades estruturadas para atender desde o início gratuito até a contratação contínua e o acesso customizado vitalício.
+        </p>
+
+        <div class="plans-cards-grid">
+          <article class="gift-plan-card anim-up d-4">
+            <span class="plan-code">Modalidade Inicial</span>
+            <h4>Plano gratuito</h4>
+            <div class="gift-price-tag">Gratuito</div>
+            <p>
+              
+            </p>
+            <p>
+              Ideal para conhecer a plataforma e operar com praticidade desde o primeiro uso.
+            </p>
+          </article>
+
+          <article class="gift-plan-card anim-up d-5">
+            <span class="plan-code">Identificação: 5/8</span>
+            <h4>Plano mensal</h4>
+            <div class="gift-price-tag">R$ 100,00 <span style="display:block;font-size:0.82rem;color:var(--text-secondary);font-weight:700;">Promocional • Padrão: R$ 150,00</span></div>
+            <p>
+              Valor promocional de <strong>R$ 100,00</strong> e valor padrão de <strong>R$ 150,00</strong>.
+            </p>
+            <p>
+              Identificação oficial do plano: <strong>5/8</strong>.
+            </p>
+          </article>
+
+          <article class="gift-plan-card anim-up d-6">
+            <span class="plan-code">Identificação: 7/12</span>
+            <h4>Plano semestral</h4>
+            <div class="gift-price-tag">R$ 500,00</div>
+            <p>
+              Valor de <strong>R$ 500,00</strong>, com parcelamento em até <strong>6x de R$ 83,33</strong>.
+            </p>
+            <p>
+              <strong>5% de desconto</strong> para pagamento à vista via Pix. Identificação: <strong>7/12</strong>.
+            </p>
+          </article>
+
+          <article class="gift-plan-card vip anim-zoom d-7">
+            <span class="plan-code">Assinatura Vitalícia</span>
+            <h4>Acesso customizado</h4>
+            <div class="gift-price-tag">R$ 650,00</div>
+            <p>
+              Assinatura <strong>vitalícia</strong> em pagamento único de <strong>R$ 650,00</strong>.
+            </p>
+            <p>
+              Acesso contínuo e estruturado para quem busca uso definitivo com personalização.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: INTEGRAÇÃO DO CÓDIGO-FONTE, SUPORTE E ENCERRAMENTO ==================== -->
+    <section class="slide" data-slide="8">
+      <div class="slide-inner">
+        <div class="eyebrow anim-up d-1">Estrutura Técnica, Suporte & Conclusão</div>
+        <h2 class="slide-title anim-up d-2">
+          Código-Fonte, Suporte e <span class="highlight">Conclusão</span>
+        </h2>
+
+        <div class="triple-doc-grid">
+          <!-- Integração do Código-Fonte -->
+          <article class="doc-panel anim-left d-3">
+            <div class="doc-panel-header">
+              <div class="doc-badge">💻</div>
+              <h3>Integração do código-fonte</h3>
+            </div>
+            <p>
+              Estrutura preparada para incorporar diretamente os módulos, funções, variáveis e eventos do código-fonte do <strong>Gerador de Oferta</strong> assim que enviado.
+            </p>
+            <div class="code-snippet-box">
+              // Módulos prontos para integração:<br>
+              // 1. Captura e validação dos dados da oferta<br>
+              // 2. Renderização e atualização da arte<br>
+              // 3. Exportação / salvamento do resultado
+            </div>
+            <p>
+              Cole o código-fonte na próxima mensagem para detalharmos cada função e recurso na apresentação.
+            </p>
+          </article>
+
+          <!-- Suporte Técnico e Personalização -->
+          <article class="doc-panel anim-up d-5">
+            <div class="doc-panel-header">
+              <div class="doc-badge">🎧</div>
+              <h3>Suporte técnico e personalização</h3>
+            </div>
+            <p>
+              A proposta do projeto une a entrega do sistema ao acompanhamento e assistência ao usuário:
+            </p>
+            <ul class="support-bullets">
+              <li>Orientação para uso rápido das ferramentas no dia a dia.</li>
+              <li>Suporte para resolução de dúvidas técnicas e ajustes.</li>
+              <li>Evolução e personalização conforme a modalidade contratada.</li>
+              <li>Foco em estabilidade, clareza e boa experiência de uso.</li>
+            </ul>
+          </article>
+
+          <!-- Conclusão -->
+          <article class="doc-panel anim-right d-7">
+            <div class="doc-panel-header">
+              <div class="doc-badge">✓</div>
+              <h3>Conclusão do projeto</h3>
+            </div>
+            <p>
+              O <strong>Gerador de Oferta</strong> torna a criação de divulgações mais simples, rápida e padronizada na rotina comercial.
+            </p>
+            <p>
+              Com poucos passos, o usuário preenche os dados, acompanha o resultado e gera a peça pronta diretamente no navegador, sem depender de ferramentas complexas.
+            </p>
+            <button class="restart-cta anim-zoom d-8" id="restartBtn" style="margin-top:auto;justify-content:center;">
+              ↻ Rever Apresentação
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Dock inferior de navegação -->
+  <nav class="controls-dock" aria-label="Navegação de slides">
+    <button class="nav-arrow" id="prevBtn" title="Slide anterior (Seta Esquerda)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <div class="dots-indicator" id="dotsContainer"></div>
+
+    <span class="slide-counter" id="slideCounter">1 / 9</span>
+
+    <button class="nav-arrow" id="nextBtn" title="Próximo slide (Seta Direita ou Espaço)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </nav>
+
+  <script>
+    /* ==========================================================================
+       CONTROLADOR DA APRESENTAÇÃO INTERATIVA
+       ========================================================================== */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const slideCounter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const restartBtn = document.getElementById('restartBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    let currentIndex = 0;
+
+    // Cria os indicadores de bolinha dinamicamente conforme o número de slides
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('button');
+      dot.className = 'dot-btn' + (idx === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', `Ir para o slide ${idx + 1}`);
+      dot.addEventListener('click', () => goToSlide(idx));
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(document.querySelectorAll('.dot-btn'));
+
+    // Atualiza o estado visual dos slides, barra de progresso e botões
+    function goToSlide(newIndex) {
+      if (newIndex < 0 || newIndex >= totalSlides) return;
+
+      currentIndex = newIndex;
+
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'prev');
+        if (idx === currentIndex) {
+          slide.classList.add('active');
+        } else if (idx < currentIndex) {
+          slide.classList.add('prev');
+        }
+      });
+
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentIndex);
+      });
+
+      slideCounter.textContent = `${currentIndex + 1} / ${totalSlides}`;
+      progressBar.style.width = `${((currentIndex + 1) / totalSlides) * 100}%`;
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = currentIndex === totalSlides - 1;
+    }
+
+    // Eventos dos botões
+    prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+    if (restartBtn) {
+      restartBtn.addEventListener('click', () => goToSlide(0));
+    }
+
+    // Atalhos de teclado (Setas, Espaço, Home, End, F)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        goToSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goToSlide(currentIndex - 1);
+      } else if (e.key === 'Home') {
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        goToSlide(totalSlides - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    // Suporte a gesto de deslize (swipe) em telas touch / celulares
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) goToSlide(currentIndex + 1);
+        else goToSlide(currentIndex - 1);
+      }
+    }, { passive: true });
+
+    // Alternar modo tela cheia
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+    // Inicializa estado
+    goToSlide(0);
+  </script>
+</body>
+</html>
